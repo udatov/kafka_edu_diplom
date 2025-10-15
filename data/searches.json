@@ -1,0 +1,16 @@
+[
+    {
+        "event_id": "75fc58d7-cc5f-48d1-b6b5-561f4e469d3d",
+        "event_type": "product_search",
+        "user_id": "user_83105f",
+        "search_query": "Ленинград",
+        "timestamp": "2025-10-11T07:48:18.972978Z"
+    },
+    {
+        "event_id": "42af410a-245a-427e-9245-764663507e28",
+        "event_type": "product_search",
+        "user_id": "user_47545e",
+        "search_query": "Moscow",
+        "timestamp": "2025-10-11T07:50:51.556284Z"
+    }
+]

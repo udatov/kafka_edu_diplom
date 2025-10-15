@@ -1,0 +1,5 @@
+pydantic
+pydantic-settings
+faust-streaming
+confluent-kafka
+argparse
