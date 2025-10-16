@@ -1,0 +1,383 @@
+services:
+
+  app-api:
+    build:
+      context: app-api
+    restart: always
+    networks: [proxynet]
+    container_name: app-api
+    hostname: app-api
+    volumes:
+      - ./data:/opt/app/data:rw
+      - ./config.py:/opt/app/utils/config.py:ro
+    profiles: [all,api]
+
+  app-stream:
+    build:
+      context: app-stream
+    restart: always
+    networks: [proxynet]
+    container_name: app-stream
+    hostname: app-stream
+    volumes:
+      - ./data:/opt/app/data:rw
+      - ./config.py:/opt/app/utils/config.py:ro
+    profiles: [all,stream]
+
+  kafka-0:
+    image: bitnamilegacy/kafka:3.7
+    restart: always
+    networks: [proxynet]
+    container_name: kafka-0
+    hostname: kafka-0
+    ports:
+      - "9100:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka-0:9092,EXTERNAL://kafka-0:9094
+      KAFKA_ENABLE_KRAFT: yes
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_KRAFT_CLUSTER_ID: practicum
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka-0:9093,1@kafka-1:9093,2@kafka-2:9093
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_CFG_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_JMX_PORT: 9999
+      JMX_PORT: 9999
+    volumes:
+      - kafka_0_data:/bitnami/kafka
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,api,stream,kafka-pri]
+
+  kafka-1:
+    image: bitnamilegacy/kafka:3.7
+    restart: always
+    networks: [proxynet]
+    container_name: kafka-1
+    hostname: kafka-1
+    ports:
+      - "9095:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 1
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka-1:9092,EXTERNAL://kafka-1:9094
+      KAFKA_ENABLE_KRAFT: yes
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_KRAFT_CLUSTER_ID: practicum
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka-0:9093,1@kafka-1:9093,2@kafka-2:9093
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_CFG_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_JMX_PORT: 9999
+      JMX_PORT: 9999
+    volumes:
+      - kafka_1_data:/bitnami/kafka
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,api,stream,kafka-pri]
+
+  kafka-2:
+    image: bitnamilegacy/kafka:3.7
+    restart: always
+    networks: [proxynet]
+    container_name: kafka-2
+    hostname: kafka-2
+    ports:
+      - "9096:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 2
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka-2:9092,EXTERNAL://kafka-2:9094
+      KAFKA_ENABLE_KRAFT: yes
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_KRAFT_CLUSTER_ID: practicum
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka-0:9093,1@kafka-1:9093,2@kafka-2:9093
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_CFG_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_JMX_PORT: 9999
+      JMX_PORT: 9999
+    volumes:
+      - kafka_2_data:/bitnami/kafka
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,api,stream,kafka-pri]
+
+  schemaregistry:
+    image: confluentinc/cp-schema-registry:7.9.4
+    restart: always
+    networks: [proxynet]
+    container_name: schemaregistry
+    hostname: schemaregistry
+    ports: 
+      - "8081:8081"
+    depends_on: [kafka-0, kafka-1, kafka-2]
+    environment:
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka-0:9092,PLAINTEXT://kafka-1:9092,PLAINTEXT://kafka-2:9092
+      SCHEMA_REGISTRY_HOST_NAME: schemaregistry
+    profiles: [all,stream,api]
+
+  mirrormaker2:
+    image: confluentinc/cp-kafka:7.3.0
+    networks: [proxynet]
+    hostname: mirrormaker2
+    container_name: mirrormaker2
+    environment:
+      KAFKA_MM_SESSION_TIMEOUT_MS: "30000"
+      KAFKA_MM_HEARTBEAT_INTERVAL_MS: "10000"
+      KAFKA_MM_REQUEST_TIMEOUT_MS: "60000"
+      KAFKA_LOG4J_OPTS: "-Dlog4j.configuration=file:/etc/kafka/connect-log4j.properties"
+      KAFKA_OPTS: "-XX:-UseContainerSupport -XX:+UnlockExperimentalVMOptions -XX:+DisableAttachMechanism -XX:+UseG1GC"
+      JAVA_TOOL_OPTIONS: "-XX:-UseContainerSupport"                                                                             
+    command:
+      - bash
+      - -c
+      - |
+        echo "Starting MirrorMaker 2..."
+        echo "KAFKA_OPTS: ${KAFKA_OPTS}"
+        echo "JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS}"
+        /usr/bin/connect-mirror-maker /etc/mm2.properties
+    volumes:
+      - ./kafka/mm2.properties:/etc/mm2.properties:ro
+    profiles: [all,kafka-mirror]
+
+  ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+      - "8080:8080"
+    environment:
+      - KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
+      - KAFKA_CLUSTERS_0_NAME=practicum
+      - KAFKA_CLUSTERS_1_BOOTSTRAP_SERVERS=kafka-secondary-0:9092,kafka-secondary-1:9092,kafka-secondary-2:9092
+      - KAFKA_CLUSTERS_1_NAME=secondary-practicum
+    networks: [proxynet]
+    profiles: [all,kafka-ui]
+
+  kafka-tools:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka-tools
+    depends_on: [kafka-0, kafka-1, kafka-2]
+    command: [ "bash", "-lc", "sleep infinity" ]
+    networks:
+      - proxynet
+    profiles: [all,kafka-tools]
+
+# --- SECONDARY KAFKA CLUSTER ---
+  kafka-secondary-0:
+    image: bitnamilegacy/kafka:3.7
+    restart: always
+    networks: [proxynet]
+    container_name: kafka-secondary-0
+    hostname: kafka-secondary-0
+    ports:
+      - "9097:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 10 
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka-secondary-0:9092,EXTERNAL://kafka-secondary-0:9094
+      KAFKA_ENABLE_KRAFT: yes
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_KRAFT_CLUSTER_ID: secondary-practicum
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 10@kafka-secondary-0:9093,11@kafka-secondary-1:9093,12@kafka-secondary-2:9093
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_CFG_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_JMX_PORT: 9999
+      JMX_PORT: 9999
+    volumes:
+      - kafka_secondary_0_data:/bitnami/kafka
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,kafka-sec]
+
+  kafka-secondary-1:
+    image: bitnamilegacy/kafka:3.7
+    restart: always
+    networks: [proxynet]
+    container_name: kafka-secondary-1
+    hostname: kafka-secondary-1
+    ports:
+      - "9098:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 11
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka-secondary-1:9092,EXTERNAL://kafka-secondary-1:9094
+      KAFKA_ENABLE_KRAFT: yes
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_KRAFT_CLUSTER_ID: secondary-practicum
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 10@kafka-secondary-0:9093,11@kafka-secondary-1:9093,12@kafka-secondary-2:9093
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_CFG_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_JMX_PORT: 9999
+      JMX_PORT: 9999
+    volumes:
+      - kafka_secondary_1_data:/bitnami/kafka
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,kafka-sec]
+
+  kafka-secondary-2:
+    image: bitnamilegacy/kafka:3.7
+    restart: always
+    networks: [proxynet]
+    container_name: kafka-secondary-2
+    hostname: kafka-secondary-2
+    ports:
+      - "9099:9094"
+    environment:
+      KAFKA_CFG_NODE_ID: 12
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka-secondary-2:9092,EXTERNAL://kafka-secondary-2:9094
+      KAFKA_ENABLE_KRAFT: yes
+      ALLOW_PLAINTEXT_LISTENER: yes
+      KAFKA_KRAFT_CLUSTER_ID: secondary-practicum
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 10@kafka-secondary-0:9093,11@kafka-secondary-1:9093,12@kafka-secondary-2:9093
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_CFG_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_JMX_PORT: 9999
+      JMX_PORT: 9999
+    volumes:
+      - kafka_secondary_2_data:/bitnami/kafka
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,kafka-sec]
+    command:
+      - sh
+      - -c
+      - |
+        /opt/bitnami/kafka/bin/kafka-server-start.sh /opt/bitnami/kafka/config/server.properties &
+        java -javaagent:/opt/jmx_prometheus_exporter.jar=9999:/opt/jmx-exporter.yml
+
+  ksqldb-server:
+    image: confluentinc/ksqldb-server:latest
+    hostname: ksqldb-server
+    container_name: ksqldb-server
+    ports:
+      - "8088:8088"
+    environment:
+      KSQL_KSQL_LISTENERS: http://0.0.0.0:8088
+      KSQL_KSQL_SERVICE_ID: ksqldb-server
+      KSQL_BOOTSTRAP_SERVERS: kafka-secondary-0:9092,kafka-secondary-1:9092,kafka-secondary-2:9092
+      KSQL_KSQL_LOGGING_PROCESSING_STREAM_AUTO_CREATE: "true"
+      KSQL_KSQL_LOGGING_PROCESSING_TOPIC_AUTO_CREATE: "true"
+    networks: [proxynet]
+    profiles: [all,ksqldb]
+
+  ksqldb-cli:
+    image: confluentinc/ksqldb-cli:latest
+    container_name: ksqldb-cli
+    hostname: ksqldb-cli
+    depends_on:
+      - ksqldb-server
+    entrypoint: /bin/sh
+    tty: true
+    networks: [proxynet]
+    profiles: [all,ksqldb]
+
+  kafka-connect:
+    image: debezium/connect:2.5
+    networks: [proxynet]
+    container_name: kafka-connect
+    hostname: kafka-connect
+    ports:
+      - "8083:8083"
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: kafka-0:9092,kafka-1:9092,kafka-2:9092
+      CONNECT_REST_ADVERTISED_HOST_NAME: kafka-connect
+      CONNECT_GROUP_ID: connect-cluster
+      CONNECT_CONFIG_STORAGE_TOPIC: connect-configs
+      CONNECT_OFFSET_STORAGE_TOPIC: connect-offsets
+      CONNECT_STATUS_STORAGE_TOPIC: connect-status
+      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_INTERNAL_KEY_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_INTERNAL_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_REST_PORT: 8083
+      CONNECT_LOG4J_APPENDER_STDOUT_LAYOUT_CONVERSION_PATTERN: "[%d] %p %m (%c:%L)%n"
+      JMX_PORT: 9876
+      KAFKA_JMX_OPTS: -javaagent:/opt/jmx_prometheus_exporter.jar=9876:/opt/jmx-exporter.yml
+    volumes:
+      - connect_data:/data
+      - ./kafka/file-sink-connector.json:/opt/data/file-sink-connector.json
+      - ./data:/opt/data
+      - ./kafka/jmx-exporter.yml:/opt/jmx-exporter.yml:ro
+      - ./kafka/jmx_prometheus_exporter.jar:/opt/jmx_prometheus_exporter.jar:ro
+    profiles: [all,connect,kafka-pri]
+
+  prometheus:
+    image: prom/prometheus:v2.30.3
+    networks: [proxynet]
+    container_name: prometheus
+    hostname: prometheus
+    ports:
+      - 9090:9090
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus
+    command: --web.enable-lifecycle --config.file=/etc/prometheus/prometheus.yml
+    profiles: [all,mon]
+
+  grafana:
+    build:
+      context: ./monitoring/grafana
+    networks: [proxynet]
+    container_name: grafana
+    hostname: grafana
+    ports:
+      - 3000:3000
+    profiles: [all,mon]
+
+networks:
+  proxynet:
+    name: custom_network
+
+volumes:
+  kafka_0_data:
+  kafka_1_data:
+  kafka_2_data:
+  kafka_secondary_0_data:
+  kafka_secondary_1_data:
+  kafka_secondary_2_data:
+  connect_data:

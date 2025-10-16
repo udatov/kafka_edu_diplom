@@ -1,0 +1,14 @@
+[
+    {
+        "event_id": "1de400c6-efba-4f05-a81b-1bf434da7899",
+        "event_type": "recommendation_request",
+        "user_id": "user_83105f",
+        "timestamp": "2025-10-11T07:48:33.931919Z"
+    },
+    {
+        "event_id": "9b055225-6cbe-46ce-b534-e85fec2499a3",
+        "event_type": "recommendation_request",
+        "user_id": "user_47545e",
+        "timestamp": "2025-10-11T07:50:53.385720Z"
+    }
+]

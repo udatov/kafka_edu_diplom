@@ -1,0 +1,10 @@
+confluent-kafka
+faker
+attrs
+certifi
+httpx
+cachetools
+authlib
+fastavro
+pydantic
+pydantic-settings

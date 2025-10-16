@@ -1,0 +1,25 @@
+---
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+
+rules:
+  - pattern: kafka.server<type=BrokerTopicMetrics, name=(.*)><>
+    name: kafka_broker_topic_metrics_$1
+    type: GAUGE
+    help: Kafka broker topic metrics
+  - pattern: kafka.server<type=BrokerTopicMetrics, name=(.*)><> Count
+    name: kafka_broker_topic_metrics_$1_count
+    type: COUNTER
+    help: Kafka broker topic metrics count
+  - pattern: 'kafka.server<type=ReplicaManager, name=PartitionCount><>Value'
+    name: kafka_replica_manager_partition_count
+    type: GAUGE
+    help: "kafka_replica_manager_partition_count"
+  - pattern: kafka.server<type=BrokerState><> Value
+    name: kafka_broker_state
+    type: GAUGE
+    help: Kafka broker state
+  - pattern: java.lang<type=Memory><name=HeapMemoryUsage><> used
+    name: memory_heap_usage
+    type: GAUGE
+    help: memory_heap_usage

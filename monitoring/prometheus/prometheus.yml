@@ -1,0 +1,41 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'practicum'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+
+
+rule_files:
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'kafka-connect'
+    static_configs:
+      - targets: ['kafka-connect:9876'] 
+
+  - job_name: 'kafka-0'
+    static_configs:
+      - targets: ['kafka-0:9999']
+  - job_name: 'kafka-1'
+    static_configs:
+      - targets: ['kafka-1:9999']
+  - job_name: 'kafka-2'
+    static_configs:
+      - targets: ['kafka-2:9999']
+
+  - job_name: 'kafka-secondary-0'
+    static_configs:
+      - targets: ['kafka-secondary-0:9999']
+  - job_name: 'kafka-secondary-1'
+    static_configs:
+      - targets: ['kafka-secondary-1:9999']
+  - job_name: 'kafka-secondary-2'
+    static_configs:
+      - targets: ['kafka-secondary-2:9999']
